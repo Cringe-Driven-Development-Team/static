@@ -63,7 +63,7 @@
 
 | Файл | Источник | Лицензия | Обработка |
 |---|---|---|---|
-| `img/clouds-horizon-1.webp` | карта Earth Clouds, [Solar System Scope](https://www.solarsystemscope.com/textures/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | строки 100–900 равнопрямоугольной карты 2048×1024 растянуты до 3840×640 с перспективным сжатием к горизонту (у кромки вдвое-втрое плотнее), контраст поднят, цвет — бело-лиловый, яркость карты перенесена в альфа-канал; по ширине бесшовна |
+| `img/clouds-horizon-1.webp`, `img/clouds-horizon-2.webp` | карта Earth Clouds, [Solar System Scope](https://www.solarsystemscope.com/textures/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | строки 100–900 равнопрямоугольной карты 2048×1024 растянуты до 3840×640 с перспективным сжатием к горизонту (у кромки вдвое-втрое плотнее), контраст поднят, цвет — бело-лиловый, яркость карты перенесена в альфа-канал; по ширине бесшовна |
 
 ## CI
 
