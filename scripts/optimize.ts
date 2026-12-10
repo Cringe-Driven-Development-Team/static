@@ -13,7 +13,7 @@ const ENCODE: Record<string, (image: Sharp) => Sharp> = {
 };
 
 /** То, что сжатие обязано сохранить; расхождение — берём исходник */
-const KEEP = ['format', 'width', 'height', 'hasAlpha', 'pages', 'depth', 'space'] as const;
+const KEEP = ['format', 'width', 'height', 'hasAlpha', 'pages', 'depth', 'space', 'orientation'] as const;
 
 /** Сжатая версия файла static/<key> либо сам source, если сжатие не помогло или что-то меняет */
 export async function optimize(key: string, source: Uint8Array): Promise<Uint8Array> {
@@ -30,5 +30,7 @@ export async function optimize(key: string, source: Uint8Array): Promise<Uint8Ar
     if (result.length >= source.length) return source;
     const after = await sharp(result, { animated: true }).metadata();
     if (KEEP.some((field) => before[field] !== after[field])) return source;
+    // sharp отбрасывает цветовой профиль, не переводя цвета: P3-фото потускнеет
+    if (before.icc && !after.icc) return source;
     return result;
 }

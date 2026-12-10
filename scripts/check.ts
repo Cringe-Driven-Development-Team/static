@@ -17,6 +17,15 @@ function git(...args: string[]): string {
     return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
+/** Содержимое файла в коммите rev */
+export function gitBlob(rev: string, path: string): Buffer {
+    // по умолчанию буфер — 1 МиБ, а файл может быть до 2 МБ
+    return execFileSync('git', ['show', `${rev}:${path}`], {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 4 * MAX_SIZE,
+    });
+}
+
 /** Бакет хранит результат сборки: замена исходника допустима, если он не меняется */
 export async function sameBuild(key: string, before: Uint8Array, after: Uint8Array): Promise<boolean> {
     return equal(await optimize(key, before), await optimize(key, after));
@@ -41,7 +50,7 @@ async function changedSinceMain(): Promise<string[]> {
         const path = fields[i + 1] ?? '';
         if (status === 'A') continue;
         if (status === 'M') {
-            const before = execFileSync('git', ['show', `${base}:${path}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+            const before = gitBlob(base, path);
             if (await sameBuild(path.slice(DIR.length + 1), before, await readFile(path))) {
                 console.log(`${path}: исходник заменён, результат сборки тот же`);
                 continue;

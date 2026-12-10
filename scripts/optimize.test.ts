@@ -79,3 +79,15 @@ test('битая картинка → StaticError с путём', async () => {
     expect(promise).rejects.toBeInstanceOf(StaticError);
     expect(promise).rejects.toThrow('img/x.png');
 });
+
+test('jpeg с поворотом из EXIF → исходник', async () => {
+    const source = await gradient(64, 32).flatten().jpeg({ quality: 100 }).withMetadata({ orientation: 6 }).toBuffer();
+    expect((await sharp(source).metadata()).orientation).toBe(6);
+    expect(await optimize('img/a.jpg', source)).toBe(source);
+});
+
+test('jpeg с цветовым профилем → исходник', async () => {
+    const source = await gradient(64, 32).flatten().jpeg({ quality: 100 }).withIccProfile('p3').toBuffer();
+    expect((await sharp(source).metadata()).icc).toBeDefined();
+    expect(await optimize('img/a.jpg', source)).toBe(source);
+});
