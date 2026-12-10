@@ -4,6 +4,13 @@ import { join } from 'node:path';
 /** Каталог репозитория, который один в один ложится в корень бакета статики */
 export const DIR = 'static';
 
+/** Каталог результата сборки: то же дерево, фотографии сжаты */
+export const OUT = 'dist';
+
+export function equal(a: Uint8Array, b: Uint8Array): boolean {
+    return a.length === b.length && Buffer.compare(a, b) === 0;
+}
+
 // Content-Type задаём сами; список расширений — он же список разрешённых в static/
 export const TYPES: Record<string, string> = {
     '.png': 'image/png',
