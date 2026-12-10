@@ -4,6 +4,13 @@ import { join } from 'node:path';
 /** Каталог репозитория, который один в один ложится в корень бакета статики */
 export const DIR = 'static';
 
+/** Каталог результата сборки: то же дерево, фотографии сжаты */
+export const OUT = 'dist';
+
+export function equal(a: Uint8Array, b: Uint8Array): boolean {
+    return a.length === b.length && Buffer.compare(a, b) === 0;
+}
+
 // Content-Type задаём сами; список расширений — он же список разрешённых в static/
 export const TYPES: Record<string, string> = {
     '.png': 'image/png',
@@ -24,13 +31,13 @@ export interface Entry {
 }
 
 /** Всё, что лежит в static/, кроме каталогов: файлы и то, что файлом не является (ссылки) */
-export async function listEntries(): Promise<Entry[]> {
-    const entries = await readdir(DIR, { recursive: true, withFileTypes: true }).catch(() => []);
+export async function listEntries(dir = DIR): Promise<Entry[]> {
+    const entries = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []);
     return entries
         .filter((entry) => !entry.isDirectory())
         .map((entry) => ({
             key: join(entry.parentPath, entry.name)
-                .slice(DIR.length + 1)
+                .slice(dir.length + 1)
                 .replaceAll('\\', '/'),
             isFile: entry.isFile(),
         }))

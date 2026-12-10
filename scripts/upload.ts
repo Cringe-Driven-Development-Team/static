@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { StaticError, output } from './env.ts';
-import { DIR, TYPES, listEntries } from './files.ts';
+import { DIR, OUT, TYPES, equal, listEntries } from './files.ts';
 import { getObject, openBucket, putObject } from './s3.ts';
 
 const PARALLEL = 8;
@@ -13,11 +13,7 @@ interface Item {
     state: 'new' | 'same' | 'differs';
 }
 
-function equal(a: Uint8Array, b: Uint8Array): boolean {
-    return a.length === b.length && Buffer.compare(a, b) === 0;
-}
-
-/** static/** → s3://<бакет>/**; ключ, который уже есть в бакете, не перезаписывается */
+/** dist/** → s3://<бакет>/**; ключ, который уже есть в бакете, не перезаписывается */
 export async function upload(): Promise<void> {
     const keys = (await listEntries()).map((entry) => entry.key);
     const bucket = openBucket();
@@ -28,9 +24,14 @@ export async function upload(): Promise<void> {
         items.push(
             ...(await Promise.all(
                 keys.slice(i, i + PARALLEL).map(async (key): Promise<Item> => {
-                    const body = await readFile(join(DIR, key));
+                    const body = await readFile(join(OUT, key)).catch(() => {
+                        throw new StaticError(`${OUT}/${key}: нет результата сборки — сначала bun run build`);
+                    });
+                    const source = await readFile(join(DIR, key));
                     const stored = await getObject(bucket, key);
-                    const state = !stored ? 'new' : equal(stored, body) ? 'same' : 'differs';
+                    // ключи, выложенные до сжатия, хранят исходник
+                    const same = stored && (equal(stored, body) || equal(stored, source));
+                    const state = !stored ? 'new' : same ? 'same' : 'differs';
                     return { key, body, state };
                 }),
             )),
