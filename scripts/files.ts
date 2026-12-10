@@ -31,13 +31,13 @@ export interface Entry {
 }
 
 /** Всё, что лежит в static/, кроме каталогов: файлы и то, что файлом не является (ссылки) */
-export async function listEntries(): Promise<Entry[]> {
-    const entries = await readdir(DIR, { recursive: true, withFileTypes: true }).catch(() => []);
+export async function listEntries(dir = DIR): Promise<Entry[]> {
+    const entries = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []);
     return entries
         .filter((entry) => !entry.isDirectory())
         .map((entry) => ({
             key: join(entry.parentPath, entry.name)
-                .slice(DIR.length + 1)
+                .slice(dir.length + 1)
                 .replaceAll('\\', '/'),
             isFile: entry.isFile(),
         }))
