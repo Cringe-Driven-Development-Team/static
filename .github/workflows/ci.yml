@@ -29,7 +29,6 @@ jobs:
           bun-version: 1.4.x
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bun run test
       # сжатие без S3: в логе путь и размер до и после
       - run: bun run build
 

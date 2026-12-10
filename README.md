@@ -71,7 +71,7 @@
 
 ```
 PR и push в main
-  → Check: bun install --frozen-lockfile → bun run check → bun run test → bun run build
+  → Check: bun install --frozen-lockfile → bun run check → bun run build
 push в main (environment production)
   → Upload: bun run build → dist/ → s3://<бакет>/ → Send to tg
 ```
@@ -79,7 +79,6 @@ push в main (environment production)
 | Команда | Что делает |
 |---|---|
 | `bun run check` | проверка типов скрипта и содержимого `static/` |
-| `bun run test` | тесты скриптов (`bun test`) |
 | `bun run build` | `static/**` → `dist/**`, фотографии сжаты; в логе размер до и после |
 | `bun run upload` | `dist/**` → `s3://<бакет>/**`, `Content-Type` по расширению; нужен `build` |
 | `bun scripts/index.ts notify <success\|failure\|cancelled> [sha]` | сообщение в Telegram |

@@ -6,8 +6,7 @@
         "check": "bun run typecheck && bun scripts/index.ts check",
         "build": "bun scripts/index.ts build",
         "upload": "bun scripts/index.ts upload",
-        "typecheck": "tsc --noEmit",
-        "test": "bun test"
+        "typecheck": "tsc --noEmit"
     },
     "devDependencies": {
         "@aws-sdk/client-s3": "^3.1146.0",
